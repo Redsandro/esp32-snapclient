@@ -58,6 +58,9 @@ is a submodule.
     by `network_interface` and `udp_logger`.
   - `espressif/led_strip` 3.1.1 (`components/led_vu/idf_component.yml`): only fetched when the
     LED VU meter is enabled.
+  - `espressif/button` (`components/buttons/idf_component.yml`): hardware buttons.
+  - `espressif/knob` 1.1.0 (same file): rotary encoder, only fetched when
+    `CONFIG_SNAPCLIENT_ROTARY` is on.
 - **Git submodules** (`.gitmodules`, `git clone --recursive` or `git submodule update --init`):
   - `components/flac/flac`: [xiph/flac](https://github.com/xiph/flac), patched at build time.
   - `components/opus/opus`: [xiph/opus](https://github.com/xiph/opus).
