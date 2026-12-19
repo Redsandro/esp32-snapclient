@@ -6,6 +6,7 @@
 
 #include "esp_err.h"
 #include "freertos/FreeRTOS.h"
+#include "sdkconfig.h"
 #include "snapcast.h"
 
 #ifdef __cplusplus
@@ -34,6 +35,11 @@ typedef struct pcmData {
   // the decoder left the software volume to the player: it scales the chunk
   // by player_set_output_volume() when it takes it for playback
   bool softVolume;
+#if CONFIG_SNAPCLIENT_PLAYER_CHUNK_TAP
+  // level of the decoded audio, before DSP and volume: mean square of the
+  // samples (0 to 2^30), see pcm_chunk_measure_level()
+  uint32_t level;
+#endif
 } pcm_chunk_message_t;
 
 /**
@@ -67,6 +73,16 @@ pcm_chunk_message_t *pcm_pool_get_filled(TickType_t wait);
 void pcm_pool_flush(void);
 
 uint32_t pcm_pool_filled_count(void);
+
+#if CONFIG_SNAPCLIENT_PLAYER_CHUNK_TAP
+/**
+ * Sets chunk->level from its payload (16 bit samples, totalSize bytes).
+ * The decoder calls it right after decoding, before the DSP and the software
+ * volume, so the level doesn't depend on the volume setting. Aligned 32-bit
+ * reads only.
+ */
+void pcm_chunk_measure_level(pcm_chunk_message_t *chunk);
+#endif
 
 // how often no chunk was free since the pool was built; only the decoder task
 // counts, so read it as a running total and compare

@@ -63,6 +63,17 @@ int deinit_player(void);
  * buffer. Any task may call it.
  */
 void player_set_output_volume(float gain);
+
+#if CONFIG_SNAPCLIENT_PLAYER_CHUNK_TAP
+/**
+ * Called in the player task with every chunk right before it is played, so
+ * in step with what you hear; chunk->level was measured at decoding (see
+ * pcm_chunk_measure_level()). Keep it short, it delays the playback.
+ */
+typedef void (*player_chunk_tap_t)(const pcm_chunk_message_t *chunk);
+void player_set_chunk_tap(player_chunk_tap_t tap);
+#endif
+
 int start_player(void);
 void pause_player(bool pause);
 void stop_player_task(void);

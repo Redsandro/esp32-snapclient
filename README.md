@@ -14,6 +14,8 @@
 - Stereo pair (off by default, `CONFIG_SNAPCLIENT_STEREO_PAIR`): a follower board takes its clock from a leader on the same Wi-Fi AP, within a few µs, see [doc/sync.md](doc/sync.md#stereo-pair-over-the-wi-fi-tsf)
 - DSP / EQ functionality configurable through menuconfig and partly controllable through HTTP server running on ESP client (work in progress)
 - Software volume and mute (`CONFIG_SNAPCLIENT_USE_SOFT_VOL`) take effect after the I2S DMA buffer (~45 ms) plus at most one chunk instead of after the whole buffer: with the Stereo DSP flow the player applies them when it plays a chunk. Flows with filters (EQ, bass boost, bi-amp) still apply the volume before the filters, so there a change is heard after the buffer
+- LED VU meter (off by default, `CONFIG_SNAPCLIENT_LED_VU_METER`): the level of the audio being played as a bar on a WS2812 strip, e.g. the 8 LEDs of the Amped-Esparagus, see [doc/hardware.md](doc/hardware.md#led-vu-meter)
+- Hardware buttons (`CONFIG_SNAPCLIENT_BUTTONS`) and a rotary encoder (`CONFIG_SNAPCLIENT_ROTARY`, off by default) for volume and mute; a local change is reported to the server, so every snapcast app shows it, see [doc/hardware.md](doc/hardware.md#buttons-and-rotary-encoder)
 
 ## Description
 A full featured Snapcast client for the ESP32. It plays FLAC, Opus and PCM streams with 16 bit

@@ -1742,6 +1742,12 @@ static void player_apply_output_volume(pcm_chunk_message_t *chunk) {
   }
 }
 
+#if CONFIG_SNAPCLIENT_PLAYER_CHUNK_TAP
+static volatile player_chunk_tap_t chunkTap = NULL;
+
+void player_set_chunk_tap(player_chunk_tap_t tap) { chunkTap = tap; }
+#endif
+
 /**
  * Next chunk to play. NULL on a stop request (*stop is set) or after
  * PLAYER_IDLE_TIMEOUT_MS without audio.
@@ -1753,6 +1759,12 @@ static pcm_chunk_message_t *player_next_chunk(bool *stop) {
         pcm_pool_get_filled(pdMS_TO_TICKS(PLAYER_STOP_POLL_MS));
     if (chunk != NULL) {
       player_apply_output_volume(chunk);
+#if CONFIG_SNAPCLIENT_PLAYER_CHUNK_TAP
+      const player_chunk_tap_t tap = chunkTap;
+      if (tap != NULL) {
+        tap(chunk);
+      }
+#endif
       return chunk;
     }
     if (player_stop_requested()) {

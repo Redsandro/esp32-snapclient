@@ -65,6 +65,9 @@
 #include "sync_diag.h"
 #include "esp_ota_ops.h"
 #include "player.h"
+#if CONFIG_SNAPCLIENT_LED_VU_METER
+#include "led_vu.h"
+#endif
 #include "settings_manager.h"
 #include "snapcast.h"
 #include "snapcast_protocol_parser.h"
@@ -572,6 +575,9 @@ void player_set_mute(bool mute) {
  */
 void set_mute_state(bool mute) {
   set_mute_cb(mute, true);
+#if CONFIG_SNAPCLIENT_LED_VU_METER
+  led_vu_set_muted(mute);
+#endif
 }
 
 /**
@@ -916,6 +922,9 @@ static void flac_chunk_submit(playerSetting_t *scSet) {
   flacChunk->timestamp.sec = us / 1000000LL;
   flacChunk->timestamp.usec = us % 1000000LL;
 
+#if CONFIG_SNAPCLIENT_PLAYER_CHUNK_TAP
+  pcm_chunk_measure_level(flacChunk);
+#endif
 #if CONFIG_USE_DSP_PROCESSOR
   flacChunk->softVolume =
       dsp_processor_worker(flacChunk->payload, flacChunkFrames, scSet->sr,
@@ -1161,6 +1170,9 @@ void handle_chunk_message(codec_type_t codec, playerSetting_t *scSet,
       chunk->totalSize = bytes;
       chunk->timestamp = wire_chnk->timestamp;
 
+#if CONFIG_SNAPCLIENT_PLAYER_CHUNK_TAP
+      pcm_chunk_measure_level(chunk);
+#endif
 #if CONFIG_USE_DSP_PROCESSOR
       chunk->softVolume =
           dsp_processor_worker(chunk->payload, decoded, scSet->sr, scSet->ch) ==
@@ -1249,6 +1261,9 @@ void handle_chunk_message(codec_type_t codec, playerSetting_t *scSet,
         (*pcmData)->timestamp = wire_chnk->timestamp;
         (*pcmData)->totalSize = wire_chnk->size & ~3u;
 
+#if CONFIG_SNAPCLIENT_PLAYER_CHUNK_TAP
+        pcm_chunk_measure_level(*pcmData);
+#endif
 #if CONFIG_USE_DSP_PROCESSOR
         (*pcmData)->softVolume =
             dsp_processor_worker((*pcmData)->payload, frames, scSet->sr,
@@ -1838,6 +1853,9 @@ int init_snapclient(void (*set_volume)(int), void (*set_mute)(bool, bool), i2s_s
     snapclientStateMux = xSemaphoreCreateMutex();
   }
   init_player(i2s_pin_config0, I2S_NUM_0, player_set_mute, on_player_state_paused, lock);
+#if CONFIG_SNAPCLIENT_LED_VU_METER
+  led_vu_init();
+#endif
 
   stereo_pair_set_dac(device_info_dac());
   stereo_pair_start();
